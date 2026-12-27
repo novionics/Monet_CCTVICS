@@ -2,6 +2,8 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "cctv-banjar",
   "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "routes": [{ "pattern": "cctv.novionics.web.id", "custom_domain": true }],
   "assets": {
     "directory": "./dist",
     "not_found_handling": "404-page"
