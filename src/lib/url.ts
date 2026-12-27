@@ -1,5 +1,5 @@
 /**
- * Membuat URL internal yang sadar `base` (mis. /CCTVICS/ di GitHub Pages).
+ * Membuat URL internal yang sadar `base` (situs yang dipasang di subfolder).
  * Tautan eksternal, anchor (#), tel:, mailto: dikembalikan apa adanya.
  */
 export function url(path: string): string {

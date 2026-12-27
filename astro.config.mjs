@@ -2,11 +2,10 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
-// Ganti `site` dengan alamat GitHub Pages Anda (https://USERNAME.github.io)
-// atau domain sendiri. Jika memakai domain sendiri, ubah `base` menjadi '/'.
+// Di-hosting di Cloudflare Workers (lihat wrangler.jsonc). Jika memakai domain
+// sendiri, ganti `site` dengan domain tersebut.
 export default defineConfig({
-  site: 'https://novionics.github.io',
-  base: '/CCTVICS',
+  site: 'https://cctv-banjar.novionics-tech.workers.dev',
   trailingSlash: 'ignore',
   integrations: [sitemap()],
 });

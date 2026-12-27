@@ -2,7 +2,7 @@
 
 Website company profile dan portofolio untuk usaha jasa CCTV di Kota Banjar: pemasangan, perbaikan, kustomisasi, perawatan, server rekaman hemat, dan akses pantau dari HP. Pengunjung diarahkan untuk chat WhatsApp, melihat paket harga, atau menghitung perkiraan biaya.
 
-Dibangun dengan [Astro](https://astro.build) sebagai situs statis, sehingga ringan di HP dan bisa di-hosting gratis di GitHub Pages.
+Dibangun dengan [Astro](https://astro.build) sebagai situs statis, sehingga ringan di HP dan di-hosting di Cloudflare Workers.
 
 > **Penting:** Semua isi website saat ini adalah **data contoh**. Selama `"dummy": true`, website menampilkan pita kuning "Data contoh" di bagian atas. Ganti datanya sebelum website dipromosikan (lihat [Mengganti data contoh](#mengganti-data-contoh)).
 
@@ -21,7 +21,7 @@ Butuh [Node.js](https://nodejs.org) versi LTS terbaru.
 
 ```bash
 npm install       # sekali saja
-npm run dev       # buka http://localhost:4321/CCTVICS/
+npm run dev       # buka http://localhost:4321/
 npm test          # menjalankan tes kalkulator, tautan WhatsApp, dan data
 npm run build     # membuat versi siap online di folder dist/
 npm run preview   # melihat hasil build
@@ -52,78 +52,29 @@ Jalankan `npm test`. Tes akan gagal jika, misalnya, nomor WhatsApp tidak berform
 
 Untuk menambah artikel panduan, buat file `.md` baru di `src/content/panduan/` dengan bagian pembuka (frontmatter) `judul`, `ringkasan`, dan `tanggal`, seperti pada `server-cctv-shinobi.md`.
 
-## Tutorial hosting di GitHub Pages
+## Hosting di Cloudflare Workers
 
-GitHub Pages menerbitkan hasil build statis Astro. Workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) akan menjalankan tes, membuat folder `dist/`, lalu menerbitkannya setiap ada push ke branch `main`.
+Situs: <https://cctv-banjar.novionics-tech.workers.dev>
 
-### 1. Siapkan repository
+Hasil build statis (`dist/`) disajikan sebagai static assets Cloudflare Workers, diatur di [`wrangler.jsonc`](wrangler.jsonc). Setiap push ke `main` otomatis di-build (`npm test && npm run build`) dan di-deploy oleh Cloudflare Workers Builds. Log build ada di dashboard Cloudflare: **Workers & Pages → cctv-banjar → Deployments**.
 
-- Pastikan repository sudah ada di akun GitHub dan branch yang dipakai bernama `main`.
-- Untuk memakai GitHub Pages pada paket gratis, jadikan repository **public**. Repository private memerlukan paket GitHub yang mendukung Pages untuk repository private.
-- Jika baru meng-clone repository ini, pasang dependency dan pastikan build berhasil:
-
-  ```bash
-  npm ci
-  npm test
-  npm run build
-  ```
-
-### 2. Atur alamat situs Astro
-
-Buka [`astro.config.mjs`](astro.config.mjs), lalu ganti `USERNAME` dengan username akun GitHub pemilik repository. Untuk repository project bernama `CCTVICS`, konfigurasi harus seperti ini:
-
-```js
-site: 'https://USERNAME.github.io',
-base: '/CCTVICS',
-```
-
-Contoh: jika username GitHub Anda `novionics`, alamat situsnya adalah `https://novionics.github.io/CCTVICS/`. Nilai `base` harus sama dengan nama repository karena situs project berada di subfolder URL. Jika repository diganti nama, sesuaikan juga `base`.
-
-### 3. Aktifkan GitHub Pages
-
-Di halaman repository GitHub:
-
-1. Buka **Settings → Pages**.
-2. Pada bagian **Build and deployment**, pilih **GitHub Actions** sebagai **Source**.
-3. Pastikan workflow memiliki izin menerbitkan Pages. Workflow di repository ini sudah mengatur izin `pages: write` dan `id-token: write`.
-
-### 4. Terbitkan website
-
-Commit konfigurasi Astro dan perubahan website, lalu push ke branch `main`:
+Deploy manual dari komputer (perlu `npx wrangler login` sekali):
 
 ```bash
-git add astro.config.mjs
-git commit -m "Configure GitHub Pages"
-git push origin main
+npm ci
+npm test
+npm run build
+npx wrangler deploy
 ```
-
-Jika perubahan lain juga ingin diterbitkan, tambahkan file-file tersebut saat menjalankan `git add`. Push ke branch selain `main` tidak memicu deployment otomatis.
-
-### 5. Periksa deployment dan buka situs
-
-1. Di repository, buka tab **Actions** dan pilih workflow **Deploy ke GitHub Pages**.
-2. Tunggu job `build` dan `deploy` selesai dengan status berhasil.
-3. Buka **Settings → Pages** atau detail deployment pada Actions untuk melihat URL yang diterbitkan. Untuk contoh di atas, URL-nya `https://novionics.github.io/CCTVICS/`.
-
-Setelah setup awal, setiap push ke `main` akan menerbitkan versi baru secara otomatis. Perubahan mungkin perlu beberapa menit sebelum terlihat. Situs ini statis: tidak menjalankan server/backend dan tidak menyediakan database.
-
-### Jika deployment bermasalah
-
-- **Workflow tidak berjalan:** pastikan push dilakukan ke `main` dan workflow tidak dinonaktifkan di tab **Actions**.
-- **Job build gagal:** buka log job `build`; workflow memasang dependency dengan `npm ci`, menjalankan `npm test`, lalu `npm run build`.
-- **Halaman terbuka tetapi gambar atau tautan rusak:** pastikan `base` di `astro.config.mjs` sesuai nama repository (untuk project ini `/CCTVICS`). Jangan mengubahnya menjadi `/` kecuali menggunakan domain sendiri atau repository user/organization Pages.
-- **404 setelah job berhasil:** pastikan **Settings → Pages → Source** menggunakan **GitHub Actions**, lalu gunakan URL Pages yang ditampilkan GitHub.
 
 Jangan pernah menaruh kata sandi, token, atau URL kamera klien di repository ini.
 
 ### Memakai domain sendiri
 
-Misalnya `cctvbanjar.com`:
-
-1. Di `astro.config.mjs`, ubah `site` menjadi `'https://cctvbanjar.com'` dan `base` menjadi `'/'`.
-2. Buat file `public/CNAME` yang berisi satu baris: `cctvbanjar.com`.
-3. Atur DNS domain sesuai [petunjuk custom domain GitHub Pages](https://docs.github.com/pages/configuring-a-custom-domain-for-your-github-pages-site).
-4. Di **Settings → Pages**, masukkan domain tersebut pada bagian **Custom domain** dan ikuti verifikasi yang ditampilkan GitHub.
+1. Tambahkan domain (misalnya `cctvbanjar.com`) ke akun Cloudflare.
+2. Di `wrangler.jsonc`, tambahkan `"routes": [{ "pattern": "cctvbanjar.com", "custom_domain": true }]`.
+3. Di `astro.config.mjs`, ubah `site` menjadi `'https://cctvbanjar.com'`.
+4. Push ke `main`.
 
 ## Struktur
 
