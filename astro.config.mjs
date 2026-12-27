@@ -2,10 +2,9 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
-// Di-hosting di Cloudflare Workers (lihat wrangler.jsonc). Jika memakai domain
-// sendiri, ganti `site` dengan domain tersebut.
+// Di-hosting di Cloudflare Workers; domain diatur di wrangler.jsonc.
 export default defineConfig({
-  site: 'https://cctv-banjar.novionics-tech.workers.dev',
+  site: 'https://cctv.novionics.web.id',
   trailingSlash: 'ignore',
   integrations: [sitemap()],
 });

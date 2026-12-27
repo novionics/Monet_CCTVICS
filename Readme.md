@@ -54,7 +54,7 @@ Untuk menambah artikel panduan, buat file `.md` baru di `src/content/panduan/` d
 
 ## Hosting di Cloudflare Workers
 
-Situs: <https://cctv-banjar.novionics-tech.workers.dev>
+Situs: <https://cctv.novionics.web.id> (cadangan: <https://cctv-banjar.novionics-tech.workers.dev>)
 
 Hasil build statis (`dist/`) disajikan sebagai static assets Cloudflare Workers, diatur di [`wrangler.jsonc`](wrangler.jsonc). Setiap push ke `main` otomatis di-build (`npm test && npm run build`) dan di-deploy oleh Cloudflare Workers Builds. Log build ada di dashboard Cloudflare: **Workers & Pages → cctv-banjar → Deployments**.
 
@@ -69,12 +69,9 @@ npx wrangler deploy
 
 Jangan pernah menaruh kata sandi, token, atau URL kamera klien di repository ini.
 
-### Memakai domain sendiri
+### Domain
 
-1. Tambahkan domain (misalnya `cctvbanjar.com`) ke akun Cloudflare.
-2. Di `wrangler.jsonc`, tambahkan `"routes": [{ "pattern": "cctvbanjar.com", "custom_domain": true }]`.
-3. Di `astro.config.mjs`, ubah `site` menjadi `'https://cctvbanjar.com'`.
-4. Push ke `main`.
+Domain `cctv.novionics.web.id` diatur lewat `routes` di `wrangler.jsonc`, dan `site` di `astro.config.mjs` harus sama. Zona `novionics.web.id` harus aktif di Cloudflare (nameserver domain mengarah ke Cloudflare). Untuk ganti domain, ubah kedua nilai itu lalu push ke `main`.
 
 ## Struktur
 
